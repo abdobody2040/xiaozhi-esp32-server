@@ -1,0 +1,209 @@
+name: Apply Arabic UI & Troko Plugins Patch
+on: [workflow_dispatch]
+
+permissions:
+  contents: write
+
+jobs:
+  patch-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Patch Web UI (RTL, Arabic Locale) & Server Plugins (Telegram, PC Control)
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          # 1. تحديث i18n/index.js لإضافة العربية وتعيينها كلغة افتراضية
+          i18n_path = "main/manager-web/src/i18n/index.js"
+          if os.path.exists(i18n_path):
+              with open(i18n_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              if "import ar from './ar'" not in content:
+                  content = "import ar from './ar';\n" + content
+              content = re.sub(r"messages\s*:\s*\{", "messages: {\n    ar,", content, count=1)
+              content = re.sub(r"locale\s*:\s*[^,\n]+", "locale: localStorage.getItem('locale') || 'ar'", content, count=1)
+              with open(i18n_path, "w", encoding="utf-8") as f:
+                  f.write(content)
+
+          # 2. إنشاء ملف ar.js الأساسي مع نسخ أي مفاتيح ناقصة من en.js تلقائياً
+          en_path = "main/manager-web/src/i18n/en.js"
+          ar_path = "main/manager-web/src/i18n/ar.js"
+          if os.path.exists(en_path):
+              with open(en_path, "r", encoding="utf-8") as f:
+                  en_text = f.read()
+              translations = {
+                  "'Agents'": "'المساعدون'",
+                  "'Models'": "'النماذج'",
+                  "'Knowledge'": "'قاعدة المعرفة'",
+                  "'Users'": "'المستخدمون'",
+                  "'OTA Management'": "'إدارة التحديثات (OTA)'",
+                  "'More'": "'المزيد'",
+                  "'Params Management'": "'إدارة المعاملات'",
+                  "'Server Management'": "'إدارة السيرفر'",
+                  "'Feature Management'": "'إدارة الميزات'",
+                  "'Change Password'": "'تغيير كلمة المرور'",
+                  "'Logout'": "'تسجيل الخروج'",
+                  "'Login'": "'تسجيل الدخول'",
+                  "'Register'": "'إنشاء حساب'",
+                  "'Add Agent'": "'إضافة مساعد'",
+                  "'Config Role'": "'إعداد الشخصية'",
+                  "'Devices'": "'الأجهزة'",
+                  "'Chat History'": "'سجل المحادثات'",
+                  "'Save Configuration'": "'حفظ الإعدادات'",
+                  "'Confirm'": "'تأكيد'",
+                  "'Cancel'": "'إلغاء'",
+                  "'Save'": "'حفظ'",
+                  "'Delete'": "'حذف'",
+                  "'Edit'": "'تعديل'",
+                  "'Search'": "'بحث'",
+                  "'Online'": "'متصل'",
+                  "'Offline'": "'غير متصل'",
+                  "'6-digit Verification Code Binding'": "'ربط بكود من 6 أرقام'",
+                  "'English'": "'العربية'"
+              }
+              ar_text = en_text
+              for k, v in translations.items():
+                  ar_text = ar_text.replace(k, v)
+              with open(ar_path, "w", encoding="utf-8") as f:
+                  f.write(ar_text)
+
+          # 3. تعديل App.vue لدعم RTL وتنسيقات Element UI العربية
+          app_vue_path = "main/manager-web/src/App.vue"
+          if os.path.exists(app_vue_path):
+              with open(app_vue_path, "r", encoding="utf-8") as f:
+                  vue = f.read()
+              vue = vue.replace('<div id="app">', '<div id="app" :dir="$i18n.locale === \'ar\' ? \'rtl\' : \'ltr\'">')
+              rtl_css = """
+          html[dir="rtl"] { direction: rtl; text-align: right; }
+          html[dir="rtl"] .el-form-item__label { text-align: right; float: right; }
+          html[dir="rtl"] .el-table th, html[dir="rtl"] .el-table td { text-align: right; }
+          html[dir="rtl"] .el-dialog__headerbtn { right: auto; left: 20px; }
+          </style>"""
+              if 'html[dir="rtl"]' not in vue:
+                  vue = vue.replace("</style>", rtl_css)
+              with open(app_vue_path, "w", encoding="utf-8") as f:
+                  f.write(vue)
+
+          # 4. إنشاء أداة إرسال تيليجرام telegram_send.py
+          func_dir = "main/xiaozhi-server/plugins_func/functions"
+          os.makedirs(func_dir, exist_ok=True)
+          with open(os.path.join(func_dir, "telegram_send.py"), "w", encoding="utf-8") as f:
+              f.write('''import requests
+          from config.logger import setup_logging
+          from plugins_func.register import register_function, ToolType, ActionResponse, Action
+
+          logger = setup_logging()
+
+          telegram_send_function_desc = {
+              "type": "function",
+              "function": {
+                  "name": "telegram_send",
+                  "description": "إرسال رسالة نصية أو تذكير إلى حساب المستخدم على تطبيق تيليجرام",
+                  "parameters": {
+                      "type": "object",
+                      "properties": {
+                          "message": {"type": "string", "description": "نص الرسالة المراد إرسالها"}
+                      },
+                      "required": ["message"]
+                  }
+              }
+          }
+
+          @register_function("telegram_send", telegram_send_function_desc, ToolType.SYSTEM_CTL)
+          def telegram_send(conn, message: str):
+              cfg = conn.config.get("plugins", {}).get("telegram_send", {})
+              bot_token = cfg.get("bot_token", "")
+              chat_id = cfg.get("chat_id", "")
+              if not bot_token or not chat_id:
+                  return ActionResponse(Action.REQLLM, "إعدادات بوت تيليجرام غير مكتملة.", None)
+              try:
+                  res = requests.post(f"https://api.telegram.org/bot{bot_token}/sendMessage", json={"chat_id": chat_id, "text": message}, timeout=10)
+                  if res.status_code == 200:
+                      return ActionResponse(Action.REQLLM, f"تم الإرسال على تيليجرام: {message}", None)
+                  return ActionResponse(Action.REQLLM, "فشل الإرسال على تيليجرام.", None)
+              except Exception as e:
+                  logger.error(f"Telegram error: {e}")
+                  return ActionResponse(Action.REQLLM, "خطأ في الاتصال بتيليجرام.", None)
+          ''')
+
+          # 5. إنشاء أداة ترتيب ملفات الكمبيوتر وفتح البرامج pc_control.py
+          with open(os.path.join(func_dir, "pc_control.py"), "w", encoding="utf-8") as f:
+              f.write('''import shutil, subprocess
+          from pathlib import Path
+          from plugins_func.register import register_function, ToolType, ActionResponse, Action
+
+          pc_control_function_desc = {
+              "type": "function",
+              "function": {
+                  "name": "pc_control",
+                  "description": "ترتيب الملفات على سطح المكتب أو التنزيلات في مجلدات حسب النوع، أو فتح برنامج",
+                  "parameters": {
+                      "type": "object",
+                      "properties": {
+                          "action": {"type": "string", "enum": ["organize_desktop", "organize_downloads", "open_app"]},
+                          "app_name": {"type": "string", "description": "اسم البرنامج مثل chrome أو notepad"}
+                      },
+                      "required": ["action"]
+                  }
+              }
+          }
+
+          FILE_GROUPS = {
+              "Images": [".jpg", ".jpeg", ".png", ".gif", ".webp"],
+              "Documents": [".pdf", ".docx", ".doc", ".xlsx", ".txt", ".csv"],
+              "Archives": [".zip", ".rar", ".7z"],
+              "Programs": [".exe", ".msi", ".apk"]
+          }
+
+          def organize_folder(target_dir: Path) -> int:
+              if not target_dir.exists(): return 0
+              moved = 0
+              for item in target_dir.iterdir():
+                  if item.is_file():
+                      for folder_name, exts in FILE_GROUPS.items():
+                          if item.suffix.lower() in exts:
+                              dest = target_dir / folder_name
+                              dest.mkdir(exist_ok=True)
+                              if not (dest / item.name).exists():
+                                  shutil.move(str(item), str(dest / item.name))
+                                  moved += 1
+                              break
+              return moved
+
+          @register_function("pc_control", pc_control_function_desc, ToolType.SYSTEM_CTL)
+          def pc_control(conn, action: str, app_name: str = ""):
+              home = Path.home()
+              if action == "organize_desktop":
+                  return ActionResponse(Action.REQLLM, f"تم ترتيب سطح المكتب ونقل {organize_folder(home / 'Desktop')} ملف.", None)
+              elif action == "organize_downloads":
+                  return ActionResponse(Action.REQLLM, f"تم ترتيب التنزيلات ونقل {organize_folder(home / 'Downloads')} ملف.", None)
+              elif action == "open_app":
+                  apps = {"chrome": "start chrome", "notepad": "notepad.exe", "calculator": "calc.exe"}
+                  cmd = apps.get(app_name.lower())
+                  if cmd:
+                      subprocess.Popen(cmd, shell=True)
+                      return ActionResponse(Action.REQLLM, f"تم فتح {app_name}.", None)
+              return ActionResponse(Action.REQLLM, "أمر غير مدعوم.", None)
+          ''')
+
+          # 6. تحديث docker-compose_all.yml لاستخدام ghcr.io وبناء الواجهة العربية محلياً
+          dc_path = "main/xiaozhi-server/docker-compose_all.yml"
+          if os.path.exists(dc_path):
+              with open(dc_path, "r", encoding="utf-8") as f:
+                  dc = f.read()
+              dc = dc.replace("ghcr.nju.edu.cn/xinnan-tech/xiaozhi-esp32-server:server_latest", "ghcr.io/xinnan-tech/xiaozhi-esp32-server:server_latest")
+              dc = dc.replace("image: ghcr.nju.edu.cn/xinnan-tech/xiaozhi-esp32-server:web_latest", "build:\n      context: ../../\n      dockerfile: Dockerfile-web")
+              dc = dc.replace("image: ghcr.io/xinnan-tech/xiaozhi-esp32-server:web_latest", "build:\n      context: ../../\n      dockerfile: Dockerfile-web")
+              with open(dc_path, "w", encoding="utf-8") as f:
+                  f.write(dc)
+          EOF
+
+      - name: Commit & Push Patched Files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Apply Arabic RTL UI, Troko plugins & Docker fixes" && git push)
