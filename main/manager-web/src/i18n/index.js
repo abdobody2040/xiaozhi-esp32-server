@@ -57,9 +57,10 @@ const initialLang = getDefaultLanguage();
 applyDirection(initialLang);
 
 const i18n = new VueI18n({
-  locale: initialLang,
+  locale: localStorage.getItem('locale') || 'ar',
   fallbackLocale: 'en',
   messages: {
+    ar,
     'zh_CN': { ...zhLocale, ...zhCN },
     'zh_TW': { ...twLocale, ...zhTW },
     'en': { ...en, ...enLocale },
