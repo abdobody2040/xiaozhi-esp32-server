@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div id="app" :dir="isArabic ? 'rtl' : 'ltr'">
     <router-view />
     <cache-viewer v-if="isCDNEnabled" :visible.sync="showCacheViewer" />
   </div>
@@ -7,11 +7,56 @@
 
 <style lang="scss">
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Cairo', 'Tajawal', Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
+}
+
+/* إصلاح محاذاة واتجاه عناصر Element UI في الوضع العربي RTL */
+html[dir="rtl"] {
+  direction: rtl;
+
+  body {
+    text-align: right;
+  }
+
+  .el-menu-item i,
+  .el-submenu__title i {
+    margin-left: 8px;
+    margin-right: 0;
+  }
+
+  .el-submenu__icon-arrow {
+    right: auto;
+    left: 20px;
+  }
+
+  .el-form-item__label {
+    text-align: right;
+    float: right;
+  }
+
+  .el-input__suffix {
+    right: auto;
+    left: 5px;
+  }
+
+  .el-input__prefix {
+    left: auto;
+    right: 5px;
+  }
+
+  .el-table th,
+  .el-table td {
+    text-align: right;
+  }
+
+  .el-dialog__headerbtn {
+    right: auto;
+    left: 20px;
+  }
 }
 
 nav {
@@ -44,6 +89,7 @@ nav {
   top: 70px !important;
 }
 </style>
+
 <script>
 import CacheViewer from '@/components/CacheViewer.vue';
 import { logCacheStatus } from '@/utils/cacheViewer';
@@ -59,6 +105,21 @@ export default {
       isCDNEnabled: process.env.VUE_APP_USE_CDN === 'true'
     };
   },
+  computed: {
+    isArabic() {
+      return this.$i18n && this.$i18n.locale === 'ar';
+    }
+  },
+  watch: {
+    '$i18n.locale': {
+      immediate: true,
+      handler(newLang) {
+        const isRtl = newLang === 'ar';
+        document.documentElement.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+        document.documentElement.setAttribute('lang', newLang || 'ar');
+      }
+    }
+  },
   created() {
     // 挂载 store 状态
     this.$store.commit('setUserInfo', JSON.parse(localStorage.getItem('userInfo') || '{}'));
@@ -70,7 +131,7 @@ export default {
       window.location.href = process.env.VUE_APP_H5_URL;
       return;
     }
-    
+
     // 只有在启用CDN时才添加相关事件和功能
     if (this.isCDNEnabled) {
       // 添加全局快捷键Alt+C用于显示缓存查看器
@@ -116,7 +177,7 @@ export default {
       // 检测是否为移动设备的函数
       return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     },
-    
+
     async checkServiceWorkerStatus() {
       // 检查Service Worker是否已注册
       if ('serviceWorker' in navigator) {
@@ -133,46 +194,46 @@ export default {
               const hasCaches = await logCacheStatus();
               if (!hasCaches) {
                 console.info(
-                '%c[' + this.$t('system.name') + '] ' + this.$t('cache.noCacheDetected'),
-                'color: #E6A23C; font-weight: bold;'
-              );
-
-              // 开发环境下提供额外提示
-              if (process.env.NODE_ENV === 'development') {
-                console.info(
-                  '%c[' + this.$t('system.name') + '] ' + this.$t('cache.swDevEnvWarning'),
+                  '%c[' + this.$t('system.name') + '] ' + this.$t('cache.noCacheDetected'),
                   'color: #E6A23C; font-weight: bold;'
                 );
-                console.info(this.$t('cache.swCheckMethods'));
-                console.info('1. ' + this.$t('cache.swCheckMethod1'));
-                console.info('2. ' + this.$t('cache.swCheckMethod2'));
-                console.info('3. ' + this.$t('cache.swCheckMethod3'));
-              }
+
+                // 开发环境下提供额外提示
+                if (process.env.NODE_ENV === 'development') {
+                  console.info(
+                    '%c[' + this.$t('system.name') + '] ' + this.$t('cache.swDevEnvWarning'),
+                    'color: #E6A23C; font-weight: bold;'
+                  );
+                  console.info(this.$t('cache.swCheckMethods'));
+                  console.info('1. ' + this.$t('cache.swCheckMethod1'));
+                  console.info('2. ' + this.$t('cache.swCheckMethod2'));
+                  console.info('3. ' + this.$t('cache.swCheckMethod3'));
+                }
               }
             }, 2000);
           } else {
             console.info(
-                  '%c[' + this.$t('system.name') + '] ' + this.$t('cache.serviceWorkerNotRegistered'),
-                  'color: #F56C6C; font-weight: bold;'
-                );
+              '%c[' + this.$t('system.name') + '] ' + this.$t('cache.serviceWorkerNotRegistered'),
+              'color: #F56C6C; font-weight: bold;'
+            );
 
-                if (process.env.NODE_ENV === 'development') {
-                  console.info(
-                    '%c[' + this.$t('system.name') + '] ' + this.$t('cache.swDevEnvNormal'),
-                    'color: #E6A23C; font-weight: bold;'
-                  );
-                  console.info(this.$t('cache.swProdOnly'));
-                  console.info(this.$t('cache.swTestingTitle'));
-                  console.info('1. ' + this.$t('cache.swTestingStep1'));
-                  console.info('2. ' + this.$t('cache.swTestingStep2'));
-                }
+            if (process.env.NODE_ENV === 'development') {
+              console.info(
+                '%c[' + this.$t('system.name') + '] ' + this.$t('cache.swDevEnvNormal'),
+                'color: #E6A23C; font-weight: bold;'
+              );
+              console.info(this.$t('cache.swProdOnly'));
+              console.info(this.$t('cache.swTestingTitle'));
+              console.info('1. ' + this.$t('cache.swTestingStep1'));
+              console.info('2. ' + this.$t('cache.swTestingStep2'));
+            }
           }
         } catch (error) {
           console.error('检查Service Worker状态失败:', error);
         }
       } else {
-          console.warn(this.$t('cache.swNotSupported'));
-        }
+        console.warn(this.$t('cache.swNotSupported'));
+      }
     }
   }
 };
