@@ -10,20 +10,20 @@ export default {
   'header.smartManagement': 'المساعدون',
   'header.modelConfig': 'النماذج',
   'header.knowledgeBase': 'قاعدة المعرفة',
-  'header.voiceCloneManagement': 'Voice Clone',
-  'header.voiceResourceManagement': 'Voice Resource',
+  'header.voiceCloneManagement': 'استنساخ الصوت',
+  'header.voiceResourceManagement': 'موارد الصوت',
   'header.userManagement': 'المستخدمون',
   'header.otaManagement': 'إدارة التحديثات (OTA)',
   'header.paramDictionary': 'المزيد',
   'header.paramManagement': 'إدارة المعاملات',
-  'header.dictManagement': 'Dict Management',
-  'header.agentTemplate': 'Default Role Templates', // 添加这一行
+  'header.dictManagement': 'إدارة القاموس',
+  'header.agentTemplate': 'قوالب الشخصيات', // 添加这一行
   'header.searchHistory': 'Search History',
   'header.clearHistory': 'Clear History',
-  'header.providerManagement': 'Provider Management',
+  'header.providerManagement': 'إدارة المزودين',
   'header.serverSideManagement': 'إدارة السيرفر',
-  'header.replacementWordManagement': 'Replacement Word Management',
-  'header.featureManagement': 'System Feature Management',
+  'header.replacementWordManagement': 'الكلمات البديلة',
+  'header.featureManagement': 'إدارة الميزات',
   'header.changePassword': 'تغيير كلمة المرور',
   'header.logout': 'تسجيل الخروج',
   'header.searchPlaceholder': 'Name, tag or MAC search',
@@ -351,7 +351,7 @@ export default {
   'paramDialog.jsonType': 'JSON Object',
 
   // Replacement word management page related
-  'replacementWordManagement.pageTitle': 'Replacement Word Management',
+  'replacementWordManagement.pageTitle': 'الكلمات البديلة',
   'replacementWordManagement.searchPlaceholder': 'Please enter file name to search',
   'replacementWordManagement.search': 'بحث',
   'replacementWordManagement.fileName': 'File Name',
@@ -728,7 +728,7 @@ export default {
   'home.languageModel': 'LLM',
   'home.voiceModel': 'TTS',
   'home.configureRole': 'إعداد الشخصية',
-  'home.voiceprintRecognition': 'Voiceprint',
+  'home.voiceprintRecognition': 'بصمة الصوت',
   'home.deviceManagement': 'الأجهزة',
   'home.chatHistory': 'سجل المحادثات',
   'home.lastConversation': 'Last Conversation',
@@ -1316,8 +1316,8 @@ export default {
   'sm2.publicKeyRetryFailed': 'Public key retrieval retry failed',
 
   // Voice Clone and Resource Management
-  'voiceClone.title': 'Voice Clone',
-  'voiceResource.title': 'Voice Resource',
+  'voiceClone.title': 'استنساخ الصوت',
+  'voiceResource.title': 'موارد الصوت',
   'voiceClone.platformName': 'Platform Name',
   'voiceClone.voiceId': 'Voice ID',
   'voiceClone.userId': 'Account Owner',
@@ -1374,7 +1374,7 @@ export default {
   'voiceClone.totalRecords': '{total} records in total',
   'voiceClone.noVoiceCloneAssigned': 'Your account has no voice resources assigned',
   'voiceClone.contactAdmin': 'Please contact administrator for voice resource assignment',
-  'voiceClone.dialogTitle': 'Voice Clone',
+  'voiceClone.dialogTitle': 'استنساخ الصوت',
   'voiceClone.stepUpload': 'Prepare Audio',
   'voiceClone.stepEdit': 'Audio Edit',
   'voiceClone.dragOrClick': 'Drag audio file here, or click to upload',
@@ -1572,7 +1572,7 @@ export default {
   // Feature names and descriptions
   'feature.voiceprintRecognition.name': 'Voiceprint Recognition',
   'feature.voiceprintRecognition.description': 'Verify user identity through voiceprint recognition technology, providing secure voice interaction experience',
-  'feature.voiceClone.name': 'Voice Clone',
+  'feature.voiceClone.name': 'استنساخ الصوت',
   'feature.voiceClone.description': 'Clone specific voice timbre using AI technology to achieve personalized voice synthesis',
   'feature.knowledgeBase.name': 'Knowledge Base',
   'feature.knowledgeBase.description': 'Build and manage knowledge base system to provide professional knowledge support for AI assistants',
@@ -1582,7 +1582,7 @@ export default {
   'feature.vad.description': 'Automatically detect voice activity to optimize voice interaction response efficiency',
   'feature.asr.name': 'Speech Recognition',
   'feature.asr.description': 'Convert speech to text to enable natural language interaction functionality',
-  'feature.addressBook.name': 'Address Book',
+  'feature.addressBook.name': 'دفتر العناوين',
   'feature.addressBook.description': 'Manage and maintain contact address book to provide contact information support for AI assistant',
 
   // Address Book Management page
@@ -1633,7 +1633,7 @@ export default {
   'addressBookManagement.selectAgentFirst': 'Please select an agent first',
 
   // Address Book Dialog
-  'addressBookDialog.title': 'Address Book',
+  'addressBookDialog.title': 'دفتر العناوين',
   'addressBookDialog.name': 'Address Book Name',
   'addressBookDialog.namePlaceholder': 'Please enter address book name',
   'addressBookDialog.description': 'Address Book Description',
@@ -1682,6 +1682,6 @@ export default {
   'addressBookManagement.yearsAgo': '{years} years ago',
 
   // Header navigation
-  'header.addressBook': 'Address Book',
+  'header.addressBook': 'دفتر العناوين',
 
 }

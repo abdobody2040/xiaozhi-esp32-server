@@ -25,7 +25,7 @@ def telegram_send(conn, message: str):
     bot_token = cfg.get("bot_token", "")
     chat_id = cfg.get("chat_id", "")
     if not bot_token or not chat_id:
-        return ActionResponse(Action.REQLLM, "إعدادات بوت تيليجرام غير مكتملة.", None)
+        return ActionResponse(Action.REQLLM, "إعدادات بوت تيليجرام غير مكتملة في ملف الإعدادات.", None)
     try:
         res = requests.post(f"https://api.telegram.org/bot{bot_token}/sendMessage", json={"chat_id": chat_id, "text": message}, timeout=10)
         if res.status_code == 200:
